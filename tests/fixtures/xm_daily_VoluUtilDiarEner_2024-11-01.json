@@ -1,0 +1,1 @@
+{"metric_id":"VoluUtilDiarEner","entity":"Sistema","granularity":"daily","unit":"kWh","date":"2024-11-01","ingested_at":"2026-11-30T16:57:50Z","source_url":"https://servapibi.xm.com.co/daily","items":[{"Date":"2024-11-01","DailyEntities":[{"Id":"Sistema","Value":"9606651500.00000"}]}]}

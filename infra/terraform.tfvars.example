@@ -1,0 +1,9 @@
+# Copie este archivo como terraform.tfvars y ajuste los valores.
+project            = "xm-lakehouse"
+environment        = "dev"
+region             = "us-east-1"
+lookback_days      = 7
+schedule_cron      = "cron(15 7 * * ? *)" # 7:15 a. m. hora de Colombia
+schedule_enabled   = true
+alert_email        = "" # p. ej. "tu-correo@ejemplo.com"
+monthly_budget_usd = 10

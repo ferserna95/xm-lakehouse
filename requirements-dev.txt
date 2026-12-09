@@ -1,0 +1,6 @@
+# Dependencias para desarrollo local y CI (no se despliegan)
+boto3>=1.34
+truststore>=0.9   # usa los certificados del sistema operativo (necesario en muchos Windows)
+pyspark==3.5.4   # misma versión de Spark que AWS Glue 5.0
+pytest>=8
+ruff>=0.6

@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+data/
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Terraform
+infra/.terraform/
+infra/.build/
+infra/*.tfstate
+infra/*.tfstate.*
+infra/tfplan
+infra/terraform.tfvars
+.terraform.lock.hcl.bak
+
+# Archivos locales de ejecución
+backfill.json
+*accessKeys*.csv

@@ -1,0 +1,54 @@
+{
+  "_comment": "Métricas de la API pública de XM (https://servapibi.xm.com.co). Valide IDs y entidades con: POST /lists {\"MetricId\": \"ListadoMetricas\"}.",
+  "metrics": [
+    {
+      "metric_id": "PrecBolsNaci",
+      "entity": "Sistema",
+      "granularity": "hourly",
+      "unit": "COP/kWh",
+      "description": "Precio de bolsa nacional"
+    },
+    {
+      "metric_id": "DemaReal",
+      "entity": "Sistema",
+      "granularity": "hourly",
+      "unit": "kWh",
+      "description": "Demanda real del Sistema Interconectado Nacional"
+    },
+    {
+      "metric_id": "Gene",
+      "entity": "Sistema",
+      "granularity": "hourly",
+      "unit": "kWh",
+      "description": "Generación real total del sistema"
+    },
+    {
+      "metric_id": "Gene",
+      "entity": "Recurso",
+      "granularity": "hourly",
+      "unit": "kWh",
+      "description": "Generación real por recurso (planta)"
+    },
+    {
+      "metric_id": "AporEner",
+      "entity": "Sistema",
+      "granularity": "daily",
+      "unit": "kWh",
+      "description": "Aportes hídricos diarios en energía"
+    },
+    {
+      "metric_id": "VoluUtilDiarEner",
+      "entity": "Sistema",
+      "granularity": "daily",
+      "unit": "kWh",
+      "description": "Volumen útil diario de embalses en energía"
+    },
+    {
+      "metric_id": "ListadoRecursos",
+      "entity": "Sistema",
+      "granularity": "lists",
+      "unit": null,
+      "description": "Maestro de recursos de generación (tipo, fuente, agente)"
+    }
+  ]
+}
