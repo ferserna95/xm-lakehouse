@@ -20,3 +20,8 @@ infra/terraform.tfvars
 # Archivos locales de ejecución
 backfill.json
 *accessKeys*.csv
+
+# Terraform: configuración local del backend y estado del bootstrap
+infra/backend.hcl
+infra/bootstrap/.terraform/
+infra/bootstrap/terraform.tfstate*

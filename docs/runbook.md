@@ -51,6 +51,35 @@ Seguimiento: `make status`, o en la consola de Step Functions (cada ejecución m
 
 Athena → workgroup `xm-lakehouse-dev` → **Saved queries**. Las consultas de `sql/` ya están publicadas con los nombres de base de datos correctos.
 
+## CI/CD con GitHub Actions y OIDC
+
+Los cambios en `infra/`, `src/`, `config/` o `sql/` se despliegan desde GitHub, sin claves de AWS guardadas:
+
+| Evento | Qué pasa | Rol de AWS |
+|---|---|---|
+| Pull request | `terraform plan`; el resultado aparece en el resumen del job | `xm-lakehouse-github-plan` (solo lectura) |
+| Merge a `main` | Espera aprobación en el ambiente `produccion` y luego `terraform apply` | `xm-lakehouse-github-deploy` |
+
+**Configuración inicial (una sola vez):**
+
+1. Crear el bucket de estado y los roles OIDC desde tu PC:
+   ```powershell
+   terraform -chdir=infra/bootstrap init
+   terraform -chdir=infra/bootstrap apply
+   terraform -chdir=infra/bootstrap output
+   ```
+2. Mover el estado local del stack principal a S3:
+   ```powershell
+   Copy-Item infra\backend.hcl.example infra\backend.hcl   # poner el bucket de "state_bucket"
+   terraform -chdir=infra init -migrate-state "-backend-config=backend.hcl"   # comillas: PowerShell parte los argumentos con punto
+   ```
+3. En GitHub, **Settings → Environments → New environment** `produccion`, con *Required reviewers* (tú mismo).
+4. En **Settings → Secrets and variables → Actions**:
+   - *Variables*: `AWS_REGION` = `us-east-1`, `TF_STATE_BUCKET`, `AWS_PLAN_ROLE_ARN`, `AWS_DEPLOY_ROLE_ARN` (salidas del paso 1).
+   - *Secrets*: `ALERT_EMAIL` (correo de alertas; si falta, Terraform quitaría la suscripción y el presupuesto).
+
+Con OIDC en marcha ya no necesitas claves de acceso: elimina la de tu usuario IAM y en tu PC usa `aws login`, que entrega credenciales temporales con tu sesión de la consola.
+
 ## Operación
 
 | Situación | Acción |

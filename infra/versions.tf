@@ -1,5 +1,5 @@
 terraform {
-  required_version = ">= 1.6"
+  required_version = ">= 1.10"
 
   required_providers {
     aws = {
@@ -12,13 +12,15 @@ terraform {
     }
   }
 
-  # Para trabajo en equipo, mueva el estado a S3 (ver docs/despliegue.md):
-  # backend "s3" {
-  #   bucket       = "mi-bucket-tfstate"
-  #   key          = "xm-lakehouse/terraform.tfstate"
-  #   region       = "us-east-1"
-  #   use_lockfile = true
-  # }
+  # Estado remoto en S3 (creado por infra/bootstrap). El bucket se pasa al iniciar:
+  #   terraform -chdir=infra init -backend-config=backend.hcl
+  # use_lockfile guarda el bloqueo como un archivo en S3 (Terraform >= 1.10, sin DynamoDB).
+  backend "s3" {
+    key          = "xm-lakehouse/dev/terraform.tfstate"
+    region       = "us-east-1"
+    encrypt      = true
+    use_lockfile = true
+  }
 }
 
 provider "aws" {

@@ -1,0 +1,76 @@
+name: Deploy
+
+# Pull request -> terraform plan con un rol de solo lectura (no cambia nada en AWS).
+# Push a main  -> terraform plan + apply con el rol de despliegue, dentro del
+#                 ambiente "produccion", que exige aprobación manual en GitHub.
+# Autenticación: OIDC. GitHub emite un token por ejecución y AWS lo canjea por
+# credenciales temporales; no hay claves de AWS guardadas en el repositorio.
+
+on:
+  pull_request:
+    paths: ["infra/**", "src/**", "config/**", "sql/**", ".github/workflows/deploy.yml"]
+  push:
+    branches: [main]
+    paths: ["infra/**", "src/**", "config/**", "sql/**", ".github/workflows/deploy.yml"]
+  workflow_dispatch:
+
+permissions:
+  id-token: write # necesario para pedir el token OIDC
+  contents: read
+
+concurrency:
+  group: terraform-dev
+  cancel-in-progress: false # nunca cortar un apply a la mitad
+
+env:
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+  TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
+
+jobs:
+  plan:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.2
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - run: terraform init -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+      - name: terraform plan
+        run: |
+          terraform plan -lock=false -no-color -out=tfplan
+          {
+            echo '### Terraform plan'
+            echo '```'
+            terraform show -no-color tfplan | tail -n 60
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: produccion # aprobación manual configurada en GitHub
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.2
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - run: aws sts get-caller-identity
+      - run: terraform init -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+      - run: terraform plan -no-color -out=tfplan
+      - run: terraform apply -no-color tfplan

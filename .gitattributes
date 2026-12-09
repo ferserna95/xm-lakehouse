@@ -1,0 +1,5 @@
+# Saltos de línea LF en todos los sistemas operativos. Evita que Terraform vea
+# cambios falsos (hash del zip de la Lambda, etag de los scripts de Glue) según
+# si el despliegue se hace desde Windows o desde GitHub Actions (Linux).
+* text=auto eol=lf
+*.png binary

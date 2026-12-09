@@ -88,10 +88,11 @@ Detalle de columnas en [`docs/diccionario_datos.md`](docs/diccionario_datos.md) 
 │       └── lib/xm_transforms.py # Transformaciones PySpark puras (probadas en CI)
 ├── sql/                         # Consultas de Athena (se publican como "saved queries")
 ├── infra/                       # Terraform: S3, IAM, Lambda, Glue, Step Functions, Athena, alertas
+│   └── bootstrap/               # Estado remoto en S3 + roles OIDC para GitHub Actions
 ├── tests/                       # pytest: ingesta y transformaciones con Spark local
 ├── analysis/generate_charts.py  # Gráficas y tablas del análisis (consulta Athena)
 ├── docs/                        # Arquitectura, diccionario de datos, runbook, análisis
-└── .github/workflows/ci.yml     # Lint, pruebas y validación de Terraform
+└── .github/workflows/           # ci.yml: lint, pruebas y validación · deploy.yml: plan/apply con OIDC
 ```
 
 ## Despliegue paso a paso
@@ -156,6 +157,8 @@ make fmt       # terraform fmt
 ```
 
 El CI de GitHub Actions ejecuta lint, pruebas (incluye PySpark 3.5, la misma versión de Glue 5.0) y `terraform validate` en cada push y pull request.
+
+**Despliegue continuo:** cada pull request muestra el `terraform plan`, y cada merge a `main` aplica los cambios en AWS tras una aprobación manual. GitHub se autentica en AWS con **OIDC** (credenciales temporales por ejecución); no hay claves de acceso guardadas. Detalles en [`docs/runbook.md`](docs/runbook.md#cicd-con-github-actions-y-oidc).
 
 ## Próximos pasos
 

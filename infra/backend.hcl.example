@@ -1,0 +1,3 @@
+# Copie como infra/backend.hcl (ignorado por git) y reemplace el ID de cuenta.
+# Es la salida "state_bucket" de: terraform -chdir=infra/bootstrap output
+bucket = "xm-lakehouse-tfstate-123456789012"
