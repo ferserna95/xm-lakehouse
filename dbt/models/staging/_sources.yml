@@ -1,0 +1,29 @@
+version: 2
+
+sources:
+  - name: silver
+    description: Capa Silver escrita por el job de Glue (tablas Iceberg tipadas y deduplicadas).
+    schema: xm_lakehouse_dev_silver
+    tables:
+      - name: hourly
+        description: Series horarias de XM en formato largo (una fila por métrica, cruce, código y hora).
+        columns:
+          - name: dq_flag
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: ["ok", "null_value", "negative"]
+      - name: daily
+        description: Series diarias de XM (aportes, volumen útil).
+      - name: dim_recursos
+        description: Maestro de recursos de generación (ListadoRecursos).
+        columns:
+          - name: codigo_recurso
+            data_tests: [not_null, unique]
+
+  - name: glue_gold
+    description: Capa Gold original, construida por el job de Glue en PySpark. Se usa para validar la migración a dbt.
+    schema: xm_lakehouse_dev_gold
+    tables:
+      - name: resumen_mensual
+      - name: precio_bolsa_diario

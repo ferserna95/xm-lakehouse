@@ -50,6 +50,16 @@ El pipeline corre a diario en AWS desde diciembre de 2026, con histórico desde 
 
 > Cifras de las tablas Gold con la API pública de XM (enero de 2024 a noviembre de 2026, solo meses completos). Los datos de cada gráfica están en [`docs/data/`](docs/data/) y se regeneran con `python analysis/generate_charts.py`.
 
+## Capa Gold en dbt
+
+La capa Gold también está implementada en **dbt** sobre Athena ([`dbt/`](dbt/)): 6 modelos de *staging* (vistas sobre Silver) y 4 *marts* (tablas Iceberg en `xm_lakehouse_dev_dbt`), con **19 tests de datos**:
+
+- Integridad: claves únicas y no nulas, combinaciones únicas por fecha y fuente.
+- Reglas de negocio: precio entre 0 y 5.000 COP/kWh, 24 horas por día, participación por fuente que suma 100 %, datos con menos de 5 días de rezago.
+- **Validación de la migración:** `assert_migracion_igual_a_glue` compara el resumen mensual de dbt con el que calcula el job de Glue en PySpark, columna por columna, con una tolerancia de 0,01 %.
+
+Resultado de `dbt build`: **29/29 en verde (10 modelos y 19 tests en 46 s)**, incluida la validación contra Glue. Ambas implementaciones producen los mismos números.
+
 ## Datos de origen
 
 API pública de XM, sin autenticación (documentación: [EquipoAnaliticaXM/API_XM](https://github.com/EquipoAnaliticaXM/API_XM)). Las métricas se configuran en [`config/metrics.json`](config/metrics.json):
@@ -86,6 +96,7 @@ Detalle de columnas en [`docs/diccionario_datos.md`](docs/diccionario_datos.md) 
 │       ├── silver_job.py        # Bronze -> Silver (MERGE Iceberg)
 │       ├── gold_job.py          # Silver -> Gold
 │       └── lib/xm_transforms.py # Transformaciones PySpark puras (probadas en CI)
+├── dbt/                         # Capa Gold en SQL: modelos, tests y documentación (dbt + Athena)
 ├── sql/                         # Consultas de Athena (se publican como "saved queries")
 ├── infra/                       # Terraform: S3, IAM, Lambda, Glue, Step Functions, Athena, alertas
 │   └── bootstrap/               # Estado remoto en S3 + roles OIDC para GitHub Actions

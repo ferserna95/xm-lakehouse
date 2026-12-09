@@ -25,3 +25,6 @@ backfill.json
 infra/backend.hcl
 infra/bootstrap/.terraform/
 infra/bootstrap/terraform.tfstate*
+
+# Entorno de dbt
+.venv-dbt/

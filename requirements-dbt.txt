@@ -1,0 +1,2 @@
+# Dependencias del proyecto dbt (capa Gold en SQL sobre Athena)
+dbt-athena-community>=1.8

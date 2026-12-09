@@ -1,0 +1,72 @@
+version: 2
+
+models:
+  - name: precio_bolsa_diario
+    description: Precio de bolsa diario a partir de los 24 precios horarios.
+    columns:
+      - name: fecha
+        description: Fecha operativa en Colombia.
+        data_tests: [not_null, unique]
+      - name: precio_promedio_cop_kwh
+        description: Promedio aritmético de los precios horarios.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 5000
+      - name: precio_ponderado_demanda_cop_kwh
+        description: Σ(precio·demanda)/Σ demanda. Costo medio de la energía consumida.
+      - name: horas_con_dato
+        description: Completitud del día (24 = completo).
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 24
+      - name: hora_precio_max
+        description: Hora (0-23) del precio máximo del día.
+
+  - name: balance_diario
+    description: Demanda, generación, hidrología y precio por día. Energía en GWh.
+    columns:
+      - name: fecha
+        data_tests: [not_null, unique]
+      - name: demanda_gwh
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 400
+              config:
+                where: "demanda_gwh is not null"
+
+  - name: generacion_diaria_fuente
+    description: Generación diaria por fuente de energía y tipo de generación, con su participación.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [fecha, fuente_energia, tipo_generacion]
+    columns:
+      - name: participacion_pct
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 100
+
+  - name: resumen_mensual
+    description: Resumen mensual del mercado eléctrico. Es la tabla principal del análisis.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [anio, mes_num]
+    columns:
+      - name: participacion_hidraulica_pct
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 100
+              config:
+                where: "participacion_hidraulica_pct is not null"

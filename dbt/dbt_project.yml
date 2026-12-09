@@ -1,0 +1,18 @@
+name: xm_lakehouse
+version: "1.0.0"
+profile: xm_lakehouse
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  xm_lakehouse:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
+      +table_type: iceberg
+      +format: parquet

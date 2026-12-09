@@ -1,0 +1,15 @@
+# Perfil de conexión a Athena. No contiene secretos: las credenciales salen de la
+# cadena estándar de AWS (aws login / variables de entorno / OIDC en GitHub Actions).
+xm_lakehouse:
+  target: dev
+  outputs:
+    dev:
+      type: athena
+      region_name: us-east-1
+      database: awsdatacatalog          # catálogo de Glue
+      schema: xm_lakehouse_dev_dbt      # base de datos de Glue donde dbt crea sus tablas
+      work_group: xm-lakehouse-dev
+      s3_staging_dir: "s3://{{ env_var('XM_ATHENA_BUCKET', 'xm-lakehouse-dev-athena-427858594666') }}/dbt/"
+      s3_data_dir: "s3://{{ env_var('XM_LAKE_BUCKET', 'xm-lakehouse-dev-lake-427858594666') }}/dbt/"
+      threads: 4
+      num_retries: 2
