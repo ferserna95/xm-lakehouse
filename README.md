@@ -2,6 +2,8 @@
 
 Lakehouse serverless en AWS con datos públicos del **mercado de energía mayorista de Colombia**, publicados por [XM](https://www.xm.com.co) (operador del sistema y administrador del mercado). El proyecto aplica la arquitectura *medallion* (Bronze → Silver → Gold) con **S3, AWS Glue (PySpark), Apache Iceberg, Glue Data Catalog y Athena**, y toda la infraestructura está declarada en **Terraform**.
 
+> 📊 **Tablero en vivo:** [ferserna95.github.io/xm-lakehouse](https://ferserna95.github.io/xm-lakehouse/), con precio de bolsa, hidrología y generación, actualizado a diario.
+
 ```mermaid
 flowchart LR
     XM["API pública XM<br/>servapibi.xm.com.co"] -->|POST JSON| L["Lambda<br/>ingesta"]
@@ -60,7 +62,7 @@ La capa Gold también está implementada en **dbt** sobre Athena ([`dbt/`](dbt/)
 
 Resultado de `dbt build`: **29/29 en verde (10 modelos y 19 tests en 46 s)**, incluida la validación contra Glue. Ambas implementaciones producen los mismos números.
 
-dbt se ejecuta **todos los días a las 9:00 a. m. (hora de Colombia) desde GitHub Actions**, con un rol OIDC de mínimo privilegio, y publica la **documentación con el grafo de linaje** en 👉 **[ferserna95.github.io/xm-lakehouse](https://ferserna95.github.io/xm-lakehouse/)**. Si un modelo o un test falla, el workflow queda en rojo y llega un aviso.
+dbt se ejecuta **todos los días a las 9:00 a. m. (hora de Colombia) desde GitHub Actions**, con un rol OIDC de mínimo privilegio, y publica la **documentación con el grafo de linaje** en **[ferserna95.github.io/xm-lakehouse/dbt](https://ferserna95.github.io/xm-lakehouse/dbt/)**. Si un modelo o un test falla, el workflow queda en rojo y llega un aviso.
 
 ## Datos de origen
 
@@ -99,6 +101,7 @@ Detalle de columnas en [`docs/diccionario_datos.md`](docs/diccionario_datos.md) 
 │       ├── gold_job.py          # Silver -> Gold
 │       └── lib/xm_transforms.py # Transformaciones PySpark puras (probadas en CI)
 ├── dbt/                         # Capa Gold en SQL: modelos, tests y documentación (dbt + Athena)
+├── dashboard/index.html         # Tablero interactivo (GitHub Pages), sin dependencias externas
 ├── sql/                         # Consultas de Athena (se publican como "saved queries")
 ├── infra/                       # Terraform: S3, IAM, Lambda, Glue, Step Functions, Athena, alertas
 │   └── bootstrap/               # Estado remoto en S3 + roles OIDC para GitHub Actions

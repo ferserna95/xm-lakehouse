@@ -28,3 +28,6 @@ infra/bootstrap/terraform.tfstate*
 
 # Entorno de dbt
 .venv-dbt/
+
+# Datos del tablero (se generan en GitHub Actions)
+dashboard/data/

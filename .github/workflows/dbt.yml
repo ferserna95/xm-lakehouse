@@ -1,6 +1,7 @@
 name: dbt
 
-# Ejecuta la capa Gold en dbt sobre Athena y publica la documentación (linaje) en GitHub Pages.
+# Ejecuta la capa Gold en dbt sobre Athena y publica en GitHub Pages el tablero (raíz)
+# y la documentación de dbt con el linaje (/dbt/).
 #   - Diario a las 9:00 a. m. hora de Colombia (14:00 UTC), después del pipeline de las 7:15.
 #   - Al hacer push a main con cambios en dbt/.
 #   - A mano desde la pestaña Actions (Run workflow).
@@ -13,7 +14,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["dbt/**", "requirements-dbt.txt", ".github/workflows/dbt.yml"]
+    paths: ["dbt/**", "dashboard/**", "analysis/export_dashboard_data.py", "requirements-dbt.txt", ".github/workflows/dbt.yml"]
   pull_request:
     paths: ["dbt/**", "requirements-dbt.txt", ".github/workflows/dbt.yml"]
 
@@ -63,12 +64,14 @@ jobs:
       - run: dbt deps
       - name: dbt build (modelos + tests)
         run: dbt build
-      - name: Documentación estática
+      - name: Documentación de dbt y datos del tablero
         if: success()
         run: |
           dbt docs generate --static
-          mkdir -p ../site
-          cp target/static_index.html ../site/index.html
+          mkdir -p ../site/dbt ../site/data
+          cp target/static_index.html ../site/dbt/index.html
+          cp ../dashboard/index.html ../site/index.html
+          python ../analysis/export_dashboard_data.py --out ../site/data
       - uses: actions/upload-pages-artifact@v3
         if: success()
         with:
