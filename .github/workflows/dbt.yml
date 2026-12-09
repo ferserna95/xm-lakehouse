@@ -1,0 +1,89 @@
+name: dbt
+
+# Ejecuta la capa Gold en dbt sobre Athena y publica la documentación (linaje) en GitHub Pages.
+#   - Diario a las 9:00 a. m. hora de Colombia (14:00 UTC), después del pipeline de las 7:15.
+#   - Al hacer push a main con cambios en dbt/.
+#   - A mano desde la pestaña Actions (Run workflow).
+#   - En pull requests solo valida que el proyecto compile (dbt parse), sin tocar AWS.
+# Si un modelo o un test falla, el workflow queda en rojo y GitHub avisa por correo.
+
+on:
+  schedule:
+    - cron: "0 14 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["dbt/**", "requirements-dbt.txt", ".github/workflows/dbt.yml"]
+  pull_request:
+    paths: ["dbt/**", "requirements-dbt.txt", ".github/workflows/dbt.yml"]
+
+concurrency:
+  group: dbt
+  cancel-in-progress: false
+
+jobs:
+  parse:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: dbt
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r ../requirements-dbt.txt
+      - run: dbt deps
+      - run: dbt parse
+
+  build:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # token OIDC para AWS
+      contents: read
+    defaults:
+      run:
+        working-directory: dbt
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r ../requirements-dbt.txt
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_DBT_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - run: dbt deps
+      - name: dbt build (modelos + tests)
+        run: dbt build
+      - name: Documentación estática
+        if: success()
+        run: |
+          dbt docs generate --static
+          mkdir -p ../site
+          cp target/static_index.html ../site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        if: success()
+        with:
+          path: site
+
+  docs:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

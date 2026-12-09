@@ -130,6 +130,7 @@ data "aws_iam_policy_document" "trust" {
   for_each = {
     plan   = [for p in local.subject_prefixes : "${p}:pull_request"]
     deploy = [for p in local.subject_prefixes : "${p}:environment:${var.deploy_environment}"]
+    dbt    = [for p in local.subject_prefixes : "${p}:ref:refs/heads/main"]
   }
 
   statement {
@@ -173,7 +174,7 @@ resource "aws_iam_role_policy_attachment" "deploy_admin" {
 }
 
 resource "aws_iam_role_policy" "state_access" {
-  for_each = aws_iam_role.github
+  for_each = { for k, r in aws_iam_role.github : k => r if k != "dbt" }
   name     = "terraform-state"
   role     = each.value.id
   policy = jsonencode({
@@ -191,6 +192,100 @@ resource "aws_iam_role_policy" "state_access" {
       },
     ]
   })
+}
+
+# --------------------------------------------------------------------------- #
+# dbt: rol de mínimo privilegio para ejecutar dbt build a diario desde main.
+# Puede consultar con Athena, leer Silver y la Gold de Glue, y escribir solo en
+# su base de datos (xm_lakehouse_dev_dbt) y en su prefijo del lake (dbt/).
+# --------------------------------------------------------------------------- #
+locals {
+  lake_bucket   = "xm-lakehouse-dev-lake-${local.account_id}"
+  athena_bucket = "xm-lakehouse-dev-athena-${local.account_id}"
+  glue_arn      = "arn:aws:glue:${var.region}:${local.account_id}"
+}
+
+resource "aws_iam_role_policy" "dbt" {
+  name = "dbt-athena"
+  role = aws_iam_role.github["dbt"].id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "Athena"
+        Effect = "Allow"
+        Action = [
+          "athena:StartQueryExecution", "athena:GetQueryExecution", "athena:GetQueryResults",
+          "athena:StopQueryExecution", "athena:GetWorkGroup", "athena:GetDataCatalog",
+          "athena:GetDatabase", "athena:GetTableMetadata", "athena:ListDatabases", "athena:ListTableMetadata",
+        ]
+        Resource = [
+          "arn:aws:athena:${var.region}:${local.account_id}:workgroup/xm-lakehouse-dev",
+          "arn:aws:athena:${var.region}:${local.account_id}:datacatalog/AwsDataCatalog",
+        ]
+      },
+      {
+        Sid    = "GlueLectura"
+        Effect = "Allow"
+        Action = [
+          "glue:GetCatalogImportStatus", "glue:GetDatabase", "glue:GetDatabases",
+          "glue:GetTable", "glue:GetTables", "glue:GetPartition", "glue:GetPartitions", "glue:BatchGetPartition",
+          "glue:GetTableVersion", "glue:GetTableVersions",
+        ]
+        Resource = [
+          # Solo metadatos de lectura: Glue exige permiso sobre todas las bases que
+          # devuelve GetDatabases, y dbt lista el catálogo para descubrir relaciones.
+          "${local.glue_arn}:catalog",
+          "${local.glue_arn}:database/*",
+          "${local.glue_arn}:table/*/*",
+        ]
+      },
+      {
+        Sid    = "GlueEscrituraSoloDbt"
+        Effect = "Allow"
+        Action = [
+          "glue:CreateDatabase", "glue:UpdateDatabase",
+          "glue:CreateTable", "glue:UpdateTable", "glue:DeleteTable", "glue:BatchDeleteTable",
+          "glue:DeleteTableVersion", "glue:BatchDeleteTableVersion",
+          "glue:CreatePartition", "glue:BatchCreatePartition", "glue:UpdatePartition",
+          "glue:DeletePartition", "glue:BatchDeletePartition",
+        ]
+        Resource = [
+          "${local.glue_arn}:catalog",
+          "${local.glue_arn}:database/xm_lakehouse_dev_dbt",
+          "${local.glue_arn}:table/xm_lakehouse_dev_dbt/*",
+        ]
+      },
+      {
+        Sid      = "ListarBuckets"
+        Effect   = "Allow"
+        Action   = ["s3:ListBucket", "s3:GetBucketLocation", "s3:ListBucketMultipartUploads"]
+        Resource = ["arn:aws:s3:::${local.lake_bucket}", "arn:aws:s3:::${local.athena_bucket}"]
+      },
+      {
+        Sid    = "LeerSilverYGold"
+        Effect = "Allow"
+        Action = ["s3:GetObject"]
+        Resource = [
+          "arn:aws:s3:::${local.lake_bucket}/silver/*",
+          "arn:aws:s3:::${local.lake_bucket}/gold/*",
+        ]
+      },
+      {
+        Sid    = "EscribirDbtYResultados"
+        Effect = "Allow"
+        Action = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts"]
+        Resource = [
+          "arn:aws:s3:::${local.lake_bucket}/dbt/*",
+          "arn:aws:s3:::${local.athena_bucket}/*",
+        ]
+      },
+    ]
+  })
+}
+
+output "dbt_role_arn" {
+  value = aws_iam_role.github["dbt"].arn
 }
 
 output "state_bucket" {

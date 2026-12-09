@@ -80,6 +80,16 @@ Los cambios en `infra/`, `src/`, `config/` o `sql/` se despliegan desde GitHub, 
 
 Con OIDC en marcha ya no necesitas claves de acceso: elimina la de tu usuario IAM y en tu PC usa `aws login`, que entrega credenciales temporales con tu sesión de la consola.
 
+## dbt diario en GitHub Actions
+
+El workflow [`dbt.yml`](../.github/workflows/dbt.yml) ejecuta `dbt build` todos los días a las 9:00 a. m. (hora de Colombia) con el rol `xm-lakehouse-github-dbt`, que solo puede consultar con Athena, leer Silver y Gold y escribir en `xm_lakehouse_dev_dbt` y en `s3://…-lake-…/dbt/`. Publica la documentación de dbt (con el grafo de linaje) en GitHub Pages.
+
+Configuración inicial (una sola vez):
+1. `terraform -chdir=infra/bootstrap apply` y copiar la salida `dbt_role_arn`.
+2. En GitHub, **Settings → Secrets and variables → Actions → Variables**: crear `AWS_DBT_ROLE_ARN` con ese valor.
+3. **Settings → Pages → Source: GitHub Actions**.
+4. **Actions → dbt → Run workflow** para la primera ejecución.
+
 ## Operación
 
 | Situación | Acción |
