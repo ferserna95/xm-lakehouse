@@ -40,6 +40,18 @@ variable "github_repo" {
   default     = "ferserna95/xm-lakehouse"
 }
 
+variable "github_owner_id" {
+  description = "ID numérico inmutable del dueño del repositorio (aparece en el claim sub del token OIDC)"
+  type        = string
+  default     = "144298024"
+}
+
+variable "github_repo_id" {
+  description = "ID numérico inmutable del repositorio (aparece en el claim sub del token OIDC)"
+  type        = string
+  default     = "1489244054"
+}
+
 variable "deploy_environment" {
   description = "Ambiente de GitHub (con aprobación manual) desde el que se permite desplegar"
   type        = string
@@ -52,6 +64,16 @@ locals {
   account_id   = data.aws_caller_identity.current.account_id
   state_bucket = "xm-lakehouse-tfstate-${local.account_id}"
   oidc_host    = "token.actions.githubusercontent.com"
+
+  # GitHub puede emitir el claim "sub" con el nombre del repositorio o con su forma
+  # inmutable, que incluye IDs numéricos: repo:owner@ID/repo@ID:... La forma con IDs
+  # impide que alguien que recree un repositorio con el mismo nombre herede el acceso.
+  repo_name = split("/", var.github_repo)[1]
+  owner     = split("/", var.github_repo)[0]
+  subject_prefixes = [
+    "repo:${var.github_repo}",
+    "repo:${local.owner}@${var.github_owner_id}/${local.repo_name}@${var.github_repo_id}",
+  ]
 }
 
 # --------------------------------------------------------------------------- #
@@ -106,8 +128,8 @@ resource "aws_iam_openid_connect_provider" "github" {
 
 data "aws_iam_policy_document" "trust" {
   for_each = {
-    plan   = "repo:${var.github_repo}:pull_request"
-    deploy = "repo:${var.github_repo}:environment:${var.deploy_environment}"
+    plan   = [for p in local.subject_prefixes : "${p}:pull_request"]
+    deploy = [for p in local.subject_prefixes : "${p}:environment:${var.deploy_environment}"]
   }
 
   statement {
@@ -124,7 +146,7 @@ data "aws_iam_policy_document" "trust" {
     condition {
       test     = "StringEquals"
       variable = "${local.oidc_host}:sub"
-      values   = [each.value]
+      values   = each.value
     }
   }
 }
