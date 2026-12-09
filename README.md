@@ -37,18 +37,18 @@ El pipeline corre a diario en AWS desde diciembre de 2026, con histórico desde 
 
 **Validación contra cifras oficiales.** El precio de bolsa mensual calculado en `gold.resumen_mensual` coincide con lo publicado por XM: **622,0 COP/kWh en marzo de 2024 y 763,7 en abril de 2024**, frente a 622,31 y 763,48 reportados en el balance mensual de XM, citado por La República (diferencias por redondeo y por ponderar con la demanda horaria).
 
-**Lo que muestran los datos** (consulta `02_resumen_mensual`):
+**Lo que muestran los datos** ([análisis completo](docs/analisis.md)):
 
-| Periodo | Aportes hídricos | Generación hidráulica | Precio de bolsa |
-|---|---|---|---|
-| Ene–abr 2024 (El Niño) | ~2.200–4.000 GWh/mes | baja hasta **48 %** (abr) | 560–760 COP/kWh |
-| Oct 2024 | ~4.800 GWh | 54 % | **1.560 COP/kWh** (máximo de la serie) |
-| Abr–jul 2025 (año húmedo) | hasta **12.500 GWh** (may) | ~83 % | **113–145 COP/kWh** |
-| Jul–nov 2026 | ~3.600–6.200 GWh | cae de 66 % a 52 % | 590–950 COP/kWh |
+![Precio, aportes y embalses](docs/img/precio_hidrologia.png)
 
-La relación es clara: cuando llueve menos, los embalses bajan, entra más generación térmica y el precio de bolsa se multiplica. En un sistema donde la mayor parte de la energía es hidráulica, la hidrología es el principal motor del precio.
+- En 2025 llegaron **47 % más aportes hídricos** que en 2024, con una demanda casi igual, y el precio de bolsa promedio cayó **64 %** (de 684 a 248 COP/kWh).
+- La variable que mejor acompaña al precio es la **participación hidráulica** en la generación (**r = −0,81**). El nivel de los embalses por sí solo explica poco (r = −0,24).
+- La generación **solar** pasó del 3,3 % al 8,2 % de la generación entre enero de 2024 y noviembre de 2026.
+- La hora más cara del día es siempre la **19:00–20:00**; en 2026 la más barata se movió a media mañana.
 
-> Las cifras salen de las tablas Gold con la API pública de XM; el último mes puede estar incompleto (`dias_con_dato`).
+![Participación hidráulica vs precio](docs/img/hidraulica_vs_precio.png)
+
+> Cifras de las tablas Gold con la API pública de XM (enero de 2024 a noviembre de 2026, solo meses completos). Los datos de cada gráfica están en [`docs/data/`](docs/data/) y se regeneran con `python analysis/generate_charts.py`.
 
 ## Datos de origen
 
@@ -89,7 +89,8 @@ Detalle de columnas en [`docs/diccionario_datos.md`](docs/diccionario_datos.md) 
 ├── sql/                         # Consultas de Athena (se publican como "saved queries")
 ├── infra/                       # Terraform: S3, IAM, Lambda, Glue, Step Functions, Athena, alertas
 ├── tests/                       # pytest: ingesta y transformaciones con Spark local
-├── docs/                        # Arquitectura, diccionario de datos, runbook
+├── analysis/generate_charts.py  # Gráficas y tablas del análisis (consulta Athena)
+├── docs/                        # Arquitectura, diccionario de datos, runbook, análisis
 └── .github/workflows/ci.yml     # Lint, pruebas y validación de Terraform
 ```
 
