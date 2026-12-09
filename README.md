@@ -60,6 +60,8 @@ La capa Gold también está implementada en **dbt** sobre Athena ([`dbt/`](dbt/)
 
 Resultado de `dbt build`: **29/29 en verde (10 modelos y 19 tests en 46 s)**, incluida la validación contra Glue. Ambas implementaciones producen los mismos números.
 
+dbt se ejecuta **todos los días a las 9:00 a. m. (hora de Colombia) desde GitHub Actions**, con un rol OIDC de mínimo privilegio, y publica la **documentación con el grafo de linaje** en 👉 **[ferserna95.github.io/xm-lakehouse](https://ferserna95.github.io/xm-lakehouse/)**. Si un modelo o un test falla, el workflow queda en rojo y llega un aviso.
+
 ## Datos de origen
 
 API pública de XM, sin autenticación (documentación: [EquipoAnaliticaXM/API_XM](https://github.com/EquipoAnaliticaXM/API_XM)). Las métricas se configuran en [`config/metrics.json`](config/metrics.json):
@@ -103,7 +105,7 @@ Detalle de columnas en [`docs/diccionario_datos.md`](docs/diccionario_datos.md) 
 ├── tests/                       # pytest: ingesta y transformaciones con Spark local
 ├── analysis/generate_charts.py  # Gráficas y tablas del análisis (consulta Athena)
 ├── docs/                        # Arquitectura, diccionario de datos, runbook, análisis
-└── .github/workflows/           # ci.yml: lint, pruebas y validación · deploy.yml: plan/apply con OIDC
+└── .github/workflows/           # ci.yml: lint y pruebas · deploy.yml: Terraform con OIDC · dbt.yml: dbt diario + docs
 ```
 
 ## Despliegue paso a paso
