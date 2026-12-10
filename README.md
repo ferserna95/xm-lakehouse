@@ -1,10 +1,10 @@
 # ⚡ XM Lakehouse: mercado eléctrico colombiano en AWS
 
-> 🇬🇧 **In English:** a serverless lakehouse on AWS built on public data from XM, the operator of Colombia's wholesale electricity market. It runs **daily in production** with history since January 2024: Lambda ingestion → S3 **Bronze/Silver/Gold** with **AWS Glue (PySpark)** and **Apache Iceberg**, queried in **Athena**, orchestrated by **Step Functions + EventBridge** with SNS alerts, all in **Terraform** and deployed from **GitHub Actions via OIDC** (no stored keys). The Gold layer is also built in **dbt** (10 models, 19 data tests, including one that checks dbt and Glue return the same numbers). Results are **validated against XM's official figures** (622.0 vs. 622.31 COP/kWh, March 2024). [Live dashboard](https://ferserna95.github.io/xm-lakehouse/) · [dbt docs & lineage](https://ferserna95.github.io/xm-lakehouse/dbt/). The rest of this README is in Spanish.
+> 🇬🇧 **In English:** a serverless lakehouse on AWS built on public data from XM, the operator of Colombia's wholesale electricity market. It ran **daily in production** with history since January 2024 (the daily run is paused since 10 Dec 2026 to stay within AWS's free plan; one Terraform variable turns it back on): Lambda ingestion → S3 **Bronze/Silver/Gold** with **AWS Glue (PySpark)** and **Apache Iceberg**, queried in **Athena**, orchestrated by **Step Functions + EventBridge** with SNS alerts, all in **Terraform** and deployed from **GitHub Actions via OIDC** (no stored keys). The Gold layer is also built in **dbt** (10 models, 19 data tests, including one that checks dbt and Glue return the same numbers). Results are **validated against XM's official figures** (622.0 vs. 622.31 COP/kWh, March 2024). [Live dashboard](https://ferserna95.github.io/xm-lakehouse/) · [dbt docs & lineage](https://ferserna95.github.io/xm-lakehouse/dbt/). The rest of this README is in Spanish.
 
 Lakehouse serverless en AWS con datos públicos del **mercado de energía mayorista de Colombia**, publicados por [XM](https://www.xm.com.co) (operador del sistema y administrador del mercado). El proyecto aplica la arquitectura *medallion* (Bronze → Silver → Gold) con **S3, AWS Glue (PySpark), Apache Iceberg, Glue Data Catalog y Athena**, y toda la infraestructura está declarada en **Terraform**.
 
-> 📊 **Tablero en vivo:** [ferserna95.github.io/xm-lakehouse](https://ferserna95.github.io/xm-lakehouse/), con precio de bolsa, hidrología y generación, actualizado a diario.
+> 📊 **Tablero en vivo:** [ferserna95.github.io/xm-lakehouse](https://ferserna95.github.io/xm-lakehouse/), con precio de bolsa, hidrología y generación, con los datos de la última ejecución (la actualización diaria está en pausa desde el 10 de diciembre de 2026).
 
 ```mermaid
 flowchart LR
@@ -37,7 +37,7 @@ flowchart LR
 
 ## Resultados
 
-El pipeline corre a diario en AWS desde diciembre de 2026, con histórico desde **enero de 2024**: unos 6.400 archivos en Bronze y millones de filas horarias en Silver.
+El pipeline corrió a diario en AWS en diciembre de 2026, con histórico desde **enero de 2024**. La ejecución diaria está **en pausa desde el 10 de diciembre de 2026** para no salir del plan gratuito de AWS; se reactiva con `schedule_enabled = true` y habilitando el workflow `dbt` en GitHub Actions. Los datos cargados: unos 6.400 archivos en Bronze y millones de filas horarias en Silver.
 
 **Validación contra cifras oficiales.** El precio de bolsa mensual calculado en `gold.resumen_mensual` coincide con lo publicado por XM: **622,0 COP/kWh en marzo de 2024 y 763,7 en abril de 2024**, frente a 622,31 y 763,48 reportados en el balance mensual de XM, citado por La República (diferencias por redondeo y por ponderar con la demanda horaria).
 
@@ -64,7 +64,7 @@ La capa Gold también está implementada en **dbt** sobre Athena ([`dbt/`](dbt/)
 
 Resultado de `dbt build`: **29/29 en verde (10 modelos y 19 tests en 46 s)**, incluida la validación contra Glue. Ambas implementaciones producen los mismos números.
 
-dbt se ejecuta **todos los días a las 9:00 a. m. (hora de Colombia) desde GitHub Actions**, con un rol OIDC de mínimo privilegio, y publica la **documentación con el grafo de linaje** en **[ferserna95.github.io/xm-lakehouse/dbt](https://ferserna95.github.io/xm-lakehouse/dbt/)**. Si un modelo o un test falla, el workflow queda en rojo y llega un aviso.
+dbt se ejecutaba **todos los días a las 9:00 a. m. (hora de Colombia) desde GitHub Actions** (en pausa desde el 10 de diciembre de 2026), con un rol OIDC de mínimo privilegio, y publica la **documentación con el grafo de linaje** en **[ferserna95.github.io/xm-lakehouse/dbt](https://ferserna95.github.io/xm-lakehouse/dbt/)**. Si un modelo o un test falla, el workflow queda en rojo y llega un aviso.
 
 ## Datos de origen
 

@@ -31,7 +31,7 @@ variable "schedule_cron" {
 variable "schedule_enabled" {
   description = "Activar la ejecución diaria automática"
   type        = bool
-  default     = true
+  default     = false # en pausa desde el 10 de diciembre de 2026
 }
 
 variable "glue_worker_type" {
