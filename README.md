@@ -1,5 +1,7 @@
 # ⚡ XM Lakehouse: mercado eléctrico colombiano en AWS
 
+> 🇬🇧 **In English:** a serverless lakehouse on AWS built on public data from XM, the operator of Colombia's wholesale electricity market. It runs **daily in production** with history since January 2024: Lambda ingestion → S3 **Bronze/Silver/Gold** with **AWS Glue (PySpark)** and **Apache Iceberg**, queried in **Athena**, orchestrated by **Step Functions + EventBridge** with SNS alerts, all in **Terraform** and deployed from **GitHub Actions via OIDC** (no stored keys). The Gold layer is also built in **dbt** (10 models, 19 data tests, including one that checks dbt and Glue return the same numbers). Results are **validated against XM's official figures** (622.0 vs. 622.31 COP/kWh, March 2024). [Live dashboard](https://ferserna95.github.io/xm-lakehouse/) · [dbt docs & lineage](https://ferserna95.github.io/xm-lakehouse/dbt/). The rest of this README is in Spanish.
+
 Lakehouse serverless en AWS con datos públicos del **mercado de energía mayorista de Colombia**, publicados por [XM](https://www.xm.com.co) (operador del sistema y administrador del mercado). El proyecto aplica la arquitectura *medallion* (Bronze → Silver → Gold) con **S3, AWS Glue (PySpark), Apache Iceberg, Glue Data Catalog y Athena**, y toda la infraestructura está declarada en **Terraform**.
 
 > 📊 **Tablero en vivo:** [ferserna95.github.io/xm-lakehouse](https://ferserna95.github.io/xm-lakehouse/), con precio de bolsa, hidrología y generación, actualizado a diario.
