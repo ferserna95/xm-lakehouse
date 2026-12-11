@@ -1,5 +1,12 @@
 # ⚡ XM Lakehouse: mercado eléctrico colombiano en AWS
 
+[![CI](https://github.com/ferserna95/xm-lakehouse/actions/workflows/ci.yml/badge.svg)](https://github.com/ferserna95/xm-lakehouse/actions/workflows/ci.yml)
+[![dbt](https://github.com/ferserna95/xm-lakehouse/actions/workflows/dbt.yml/badge.svg)](https://github.com/ferserna95/xm-lakehouse/actions/workflows/dbt.yml)
+[![Terraform](https://img.shields.io/badge/IaC-Terraform-7B42BC)](infra)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Dashboard](https://img.shields.io/badge/dashboard-en%20vivo-orange)](https://ferserna95.github.io/xm-lakehouse/)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
+
 > 🇬🇧 **In English:** a serverless lakehouse on AWS built on public data from XM, the operator of Colombia's wholesale electricity market. It ran **daily in production** with history since January 2024 (the daily run is paused since 10 Dec 2026 to stay within AWS's free plan; one Terraform variable turns it back on): Lambda ingestion → S3 **Bronze/Silver/Gold** with **AWS Glue (PySpark)** and **Apache Iceberg**, queried in **Athena**, orchestrated by **Step Functions + EventBridge** with SNS alerts, all in **Terraform** and deployed from **GitHub Actions via OIDC** (no stored keys). The Gold layer is also built in **dbt** (10 models, 19 data tests, including one that checks dbt and Glue return the same numbers). Results are **validated against XM's official figures** (622.0 vs. 622.31 COP/kWh, March 2024). [Live dashboard](https://ferserna95.github.io/xm-lakehouse/) · [dbt docs & lineage](https://ferserna95.github.io/xm-lakehouse/dbt/). The rest of this README is in Spanish.
 
 Lakehouse serverless en AWS con datos públicos del **mercado de energía mayorista de Colombia**, publicados por [XM](https://www.xm.com.co) (operador del sistema y administrador del mercado). El proyecto aplica la arquitectura *medallion* (Bronze → Silver → Gold) con **S3, AWS Glue (PySpark), Apache Iceberg, Glue Data Catalog y Athena**, y toda la infraestructura está declarada en **Terraform**.
