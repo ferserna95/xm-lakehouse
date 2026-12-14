@@ -1,4 +1,4 @@
-# ⚡ XM Lakehouse: mercado eléctrico colombiano en AWS
+# XM Lakehouse: mercado eléctrico colombiano en AWS
 
 [![CI](https://github.com/ferserna95/xm-lakehouse/actions/workflows/ci.yml/badge.svg)](https://github.com/ferserna95/xm-lakehouse/actions/workflows/ci.yml)
 [![dbt](https://github.com/ferserna95/xm-lakehouse/actions/workflows/dbt.yml/badge.svg)](https://github.com/ferserna95/xm-lakehouse/actions/workflows/dbt.yml)
